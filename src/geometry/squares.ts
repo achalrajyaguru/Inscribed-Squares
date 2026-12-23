@@ -145,7 +145,9 @@ function findDiagonalBasedSquares(
     const hit4 = findClosestPointOnCurve(p4, curve, epsHit);
     
     if (hit3 && hit4) {
-      const square = validateSquare([p1, p2, hit3.foot, hit4.foot], tolAngleDeg, tolSidePct);
+      // p1 and p2 are opposite corners here, so they can't be next to each
+      // other in the vertex list or the diagonal gets measured as a side.
+      const square = validateSquare([p1, hit3.foot, p2, hit4.foot], tolAngleDeg, tolSidePct);
       if (square) {
         squares.push(square);
       }
