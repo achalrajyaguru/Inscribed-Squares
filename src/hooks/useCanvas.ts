@@ -1,6 +1,12 @@
 import { useRef, useCallback, useState } from 'react';
 import { Point, CanvasState, Square } from '../geometry/types';
 
+// The board's own coordinate system. The canvas is shown at whatever size
+// fits the screen and drawn at the screen's pixel density, but every point,
+// square and export stays in these units.
+export const BOARD_WIDTH = 800;
+export const BOARD_HEIGHT = 600;
+
 export function useCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<CanvasState>({
@@ -30,29 +36,13 @@ export function useCanvas() {
   const finishDrawing = useCallback((point: Point) => {
     setState(prev => {
       if (prev.points.length === 0) return prev;
-      
-      const firstPoint = prev.points[0];
-      
-      // Always connect first and last points to create a closed loop
-      const isClosed = true;
-      
       return {
         ...prev,
-        isClosed,
+        isClosed: true,
         isDrawing: false,
-        points: [...prev.points, point, firstPoint] // add where the pen lifted, then close the loop
+        points: [...prev.points, point, prev.points[0]] // add where the pen lifted, then close the loop
       };
     });
-  }, []);
-
-
-  const undo = useCallback(() => {
-    setState(prev => ({
-      ...prev,
-      points: prev.points.slice(0, -1),
-      isClosed: false,
-      squares: []
-    }));
   }, []);
 
   const clear = useCallback(() => {
@@ -74,13 +64,12 @@ export function useCanvas() {
   const getCanvasPoint = useCallback((clientX: number, clientY: number): Point => {
     const canvas = canvasRef.current;
     if (!canvas) return { x: 0, y: 0 };
-    
-    // The canvas draws at 800x600 but is shown at whatever size fits the
-    // screen, so map screen pixels back to canvas pixels.
+
+    // Map screen pixels back to board units, whatever size it's shown at.
     const rect = canvas.getBoundingClientRect();
     return {
-      x: ((clientX - rect.left) * canvas.width) / rect.width,
-      y: ((clientY - rect.top) * canvas.height) / rect.height
+      x: ((clientX - rect.left) * BOARD_WIDTH) / rect.width,
+      y: ((clientY - rect.top) * BOARD_HEIGHT) / rect.height
     };
   }, []);
 
@@ -90,7 +79,6 @@ export function useCanvas() {
     startDrawing,
     addPoint,
     finishDrawing,
-    undo,
     clear,
     setSquares,
     getCanvasPoint
