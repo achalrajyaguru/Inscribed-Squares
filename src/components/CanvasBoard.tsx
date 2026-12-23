@@ -11,19 +11,24 @@ export function CanvasBoard() {
   const { generateSquares } = useSquares();
   const { toast, showToast, hideToast } = useToast();
 
-  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  // Pointer events cover mouse, touch and pen. Capturing the pointer means
+  // letting go outside the canvas still ends the stroke, instead of leaving
+  // it stuck in drawing mode.
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
     const point = getCanvasPoint(e.clientX, e.clientY);
     startDrawing(point);
   };
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (state.isDrawing) {
       const point = getCanvasPoint(e.clientX, e.clientY);
       addPoint(point);
     }
   };
 
-  const handleMouseUp = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (state.isDrawing) {
       const point = getCanvasPoint(e.clientX, e.clientY);
       finishDrawing(point);
@@ -141,9 +146,11 @@ export function CanvasBoard() {
             ref={canvasRef}
             width={800}
             height={600}
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            aria-label="Drawing board. Drag to draw a closed loop."
             style={{ cursor: 'crosshair' }}
           />
         </div>

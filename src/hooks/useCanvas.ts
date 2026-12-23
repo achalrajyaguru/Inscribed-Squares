@@ -11,12 +11,13 @@ export function useCanvas() {
   });
 
   const startDrawing = useCallback((point: Point) => {
-    setState(prev => ({
-      ...prev,
+    // A new drawing replaces the old one, squares included.
+    setState({
       points: [point],
       isClosed: false,
+      squares: [],
       isDrawing: true
-    }));
+    });
   }, []);
 
   const addPoint = useCallback((point: Point) => {
@@ -74,10 +75,12 @@ export function useCanvas() {
     const canvas = canvasRef.current;
     if (!canvas) return { x: 0, y: 0 };
     
+    // The canvas draws at 800x600 but is shown at whatever size fits the
+    // screen, so map screen pixels back to canvas pixels.
     const rect = canvas.getBoundingClientRect();
     return {
-      x: clientX - rect.left,
-      y: clientY - rect.top
+      x: ((clientX - rect.left) * canvas.width) / rect.width,
+      y: ((clientY - rect.top) * canvas.height) / rect.height
     };
   }, []);
 
