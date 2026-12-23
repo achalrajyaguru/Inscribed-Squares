@@ -1,51 +1,41 @@
 import { Square, Point } from './types';
+import { distance } from './project';
 
 /**
- * Deduplicate squares by centroid-normalized ordering and rounded hash
+ * Collapse near-identical squares into one and sort by size, largest first.
+ *
+ * The search finds the same square many times (from each of its sides and
+ * diagonals, snapped to slightly different points on the curve), so two
+ * squares count as the same when their size, centre and rotation all agree
+ * within a tolerance. Rotation is compared modulo 90°, since a square looks
+ * the same turned a quarter. Exact-match hashing missed almost all of these.
  */
-export function dedupeSquares(squares: Square[]): Square[] {
-  const seen = new Set<string>();
-  const result: Square[] = [];
-  
-  for (const square of squares) {
-    const hash = generateDedupeHash(square);
-    if (!seen.has(hash)) {
-      seen.add(hash);
-      result.push(square);
+export function dedupeSquares(squares: Square[], tolPct = 5, tolAngleDeg = 5): Square[] {
+  const bySize = [...squares].sort((a, b) => b.side - a.side);
+  const kept: Square[] = [];
+
+  for (const square of bySize) {
+    if (!kept.some(k => sameSquare(k, square, tolPct, tolAngleDeg))) {
+      kept.push(square);
     }
   }
-  
-  // Sort by side length descending
-  return result.sort((a, b) => b.side - a.side);
+
+  return kept;
 }
 
-/**
- * Generate a deduplication hash for a square
- */
-function generateDedupeHash(square: Square): string {
-  const vertices = square.vertices;
-  
-  // Calculate centroid
-  const centroid = {
-    x: vertices.reduce((sum, v) => sum + v.x, 0) / 4,
-    y: vertices.reduce((sum, v) => sum + v.y, 0) / 4
+function centroid(square: Square): Point {
+  const v = square.vertices;
+  return {
+    x: (v[0].x + v[1].x + v[2].x + v[3].x) / 4,
+    y: (v[0].y + v[1].y + v[2].y + v[3].y) / 4
   };
-  
-  // Normalize vertices relative to centroid
-  const normalized = vertices.map(v => ({
-    x: v.x - centroid.x,
-    y: v.y - centroid.y
-  }));
-  
-  // Sort vertices by angle to ensure consistent ordering
-  normalized.sort((a, b) => Math.atan2(a.y, a.x) - Math.atan2(b.y, b.x));
-  
-  // Round to 1e-2 precision
-  const rounded = normalized.map(v => ({
-    x: Math.round(v.x * 100) / 100,
-    y: Math.round(v.y * 100) / 100
-  }));
-  
-  // Create hash
-  return rounded.map(v => `${v.x}_${v.y}`).join('_');
+}
+
+function sameSquare(a: Square, b: Square, tolPct: number, tolAngleDeg: number): boolean {
+  const tol = (Math.max(a.side, b.side) * tolPct) / 100;
+  if (Math.abs(a.side - b.side) > tol) return false;
+  if (distance(centroid(a), centroid(b)) > tol) return false;
+
+  const diff = (((a.angle - b.angle) % 90) + 90) % 90;
+  return Math.min(diff, 90 - diff) <= tolAngleDeg;
 }
