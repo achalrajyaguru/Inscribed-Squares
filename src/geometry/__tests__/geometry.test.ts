@@ -24,6 +24,19 @@ describe('resample', () => {
     expect(resampled[1].y).toBeCloseTo(0, 1);
   });
 
+  it('spaces points evenly around the whole loop, without repeating the start', () => {
+    const square: Point[] = [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+      { x: 100, y: 100 },
+      { x: 0, y: 100 }
+    ];
+    const pts = resampleClosed(square, 40);
+    const gaps = pts.map((p, i) => distance(p, pts[(i + 1) % pts.length]));
+    // perimeter 400 / 40 points = 10 apart, including last back to first
+    gaps.forEach(g => expect(g).toBeCloseTo(10, 5));
+  });
+
   it('should handle empty input', () => {
     const result = resampleClosed([], 10);
     expect(result).toEqual([]);

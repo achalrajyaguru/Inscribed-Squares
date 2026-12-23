@@ -4,7 +4,8 @@ import { Point, Polyline, Curve } from './types';
  * Resample a closed polyline to M points uniformly distributed by arc length
  */
 export function resampleClosed(poly: Polyline, M: number = 300): Curve {
-  if (poly.length < 2) return poly;
+  if (poly.length === 0) return [];
+  if (poly.length === 1) return Array.from({ length: M }, () => ({ ...poly[0] }));
   
   // Calculate cumulative arc lengths
   const arcLengths: number[] = [0];
@@ -21,10 +22,11 @@ export function resampleClosed(poly: Polyline, M: number = 300): Curve {
   const closingDist = Math.sqrt((firstPoint.x - lastPoint.x) ** 2 + (firstPoint.y - lastPoint.y) ** 2);
   const totalLength = arcLengths[arcLengths.length - 1] + closingDist;
   
-  // Generate M uniformly spaced points
+  // Generate M uniformly spaced points. Step by total/M, not total/(M-1):
+  // the curve is closed, so point M would land back on point 0.
   const result: Curve = [];
   for (let i = 0; i < M; i++) {
-    const targetLength = (i / (M - 1)) * totalLength;
+    const targetLength = (i / M) * totalLength;
     result.push(interpolateAtLength(poly, arcLengths, targetLength));
   }
   
