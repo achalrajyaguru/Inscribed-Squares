@@ -1,5 +1,6 @@
-import { Point, Curve, Square, SquareSearchOptions, ProjectionResult } from './types';
-import { projectPointToSegment, distance, angleBetweenVectors } from './project';
+import { Point, Curve, Square, SquareSearchOptions } from './types';
+import { distance, angleBetweenVectors } from './project';
+import { SegmentGrid } from './grid';
 
 /**
  * Find all inscribed squares on a closed curve
@@ -17,6 +18,11 @@ export function findInscribedSquares(
   
   const squares: Square[] = [];
   const M = curve.length;
+  if (M < 2) return squares;
+
+  // Cells about as big as the hit tolerance keep each lookup to a handful
+  // of segments.
+  const grid = new SegmentGrid(curve, Math.max(epsHit, 1) * 2);
   
   // Search all ordered pairs of points
   for (let i = 0; i < M; i++) {
@@ -29,14 +35,14 @@ export function findInscribedSquares(
       
       // Try side-based construction
       const sideBasedSquares = findSideBasedSquares(
-        p1, p2, curve, epsHit, tolAngleDeg, tolSidePct
+        p1, p2, grid, epsHit, tolAngleDeg, tolSidePct
       );
       squares.push(...sideBasedSquares);
       
       // Try diagonal-based construction if enabled
       if (searchDiagonals) {
         const diagonalBasedSquares = findDiagonalBasedSquares(
-          p1, p2, curve, epsHit, tolAngleDeg, tolSidePct
+          p1, p2, grid, epsHit, tolAngleDeg, tolSidePct
         );
         squares.push(...diagonalBasedSquares);
       }
@@ -54,7 +60,7 @@ export function findInscribedSquares(
 function findSideBasedSquares(
   p1: Point,
   p2: Point,
-  curve: Curve,
+  grid: SegmentGrid,
   epsHit: number,
   tolAngleDeg: number,
   tolSidePct: number
@@ -85,8 +91,8 @@ function findSideBasedSquares(
     const p4 = { x: p1.x + perp.x, y: p1.y + perp.y };
     
     // Check if p3 and p4 lie on the curve within tolerance
-    const hit3 = findClosestPointOnCurve(p3, curve, epsHit);
-    const hit4 = findClosestPointOnCurve(p4, curve, epsHit);
+    const hit3 = grid.nearest(p3, epsHit);
+    const hit4 = grid.nearest(p4, epsHit);
     
     if (hit3 && hit4) {
       const square = validateSquare([p1, p2, hit3.foot, hit4.foot], tolAngleDeg, tolSidePct);
@@ -107,7 +113,7 @@ function findSideBasedSquares(
 function findDiagonalBasedSquares(
   p1: Point,
   p2: Point,
-  curve: Curve,
+  grid: SegmentGrid,
   epsHit: number,
   tolAngleDeg: number,
   tolSidePct: number
@@ -141,8 +147,8 @@ function findDiagonalBasedSquares(
     const p4 = { x: center.x - perp.x, y: center.y - perp.y };
     
     // Check if p3 and p4 lie on the curve within tolerance
-    const hit3 = findClosestPointOnCurve(p3, curve, epsHit);
-    const hit4 = findClosestPointOnCurve(p4, curve, epsHit);
+    const hit3 = grid.nearest(p3, epsHit);
+    const hit4 = grid.nearest(p4, epsHit);
     
     if (hit3 && hit4) {
       // p1 and p2 are opposite corners here, so they can't be next to each
@@ -155,27 +161,6 @@ function findDiagonalBasedSquares(
   }
   
   return squares;
-}
-
-/**
- * Find the closest point on the curve to a given point
- */
-function findClosestPointOnCurve(point: Point, curve: Curve, maxDist: number): ProjectionResult | null {
-  let closestDist = Infinity;
-  let closestResult: ProjectionResult | null = null;
-  
-  for (let i = 0; i < curve.length; i++) {
-    const p1 = curve[i];
-    const p2 = curve[(i + 1) % curve.length];
-    
-    const result = projectPointToSegment(point, p1, p2);
-    if (result.dist < closestDist) {
-      closestDist = result.dist;
-      closestResult = result;
-    }
-  }
-  
-  return closestDist <= maxDist ? closestResult : null;
 }
 
 /**
