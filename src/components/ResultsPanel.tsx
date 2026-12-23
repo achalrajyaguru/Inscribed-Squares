@@ -18,7 +18,7 @@ export function ResultsPanel({ squares }: ResultsPanelProps) {
 
   return (
     <div className="results-panel">
-      <h3>Results ({squares.length} squares found)</h3>
+      <h3>Results ({squares.length} {squares.length === 1 ? 'square' : 'squares'} found)</h3>
       <div className="squares-list">
         {squares.map((square, index) => (
           <div key={square.id} className="square-item">
