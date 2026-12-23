@@ -11,24 +11,24 @@ An interactive web application that explores the famous "Square Peg Problem" in 
 
 ### **[Try the live demo](https://achalrajyaguru.github.io/Inscribed-Squares/)**
 
-Works with a mouse, a finger or a pen. Draw a loop, press **Generate**.
+Works with a mouse, a finger or a pen. Draw a loop and lift; the squares appear on their own.
 
 [![An ellipse drawn on the board with its one inscribed square found](docs/screenshot.png)](https://achalrajyaguru.github.io/Inscribed-Squares/)
 
 ## Features
 
-- **Interactive Drawing**: Freehand drawing on a canvas with grid and axes, with mouse, touch or pen
+- **Interactive Drawing**: Freehand drawing on a sheet of paper, with mouse, touch or pen
 - **Square Detection**:
   - The loop closes automatically when you lift the pen
   - Finds inscribed squares with all four corners on the curve, in about a tenth of a second
 - **Visual Results**:
-  - Each square rendered in a unique color
-  - Precise vertex markers and coordinates
-  - Side panel shows exact (x,y) positions
+  - Drawn the way Oliver Byrne printed Euclid in 1847: a yellow square with red and blue sides
+  - When there are several squares, pick which one comes forward
+  - Corner coordinates on request
 - **Export Options**:
   - Save canvas as PNG
   - Export square data as JSON
-- **Mathematical Insights**: Detailed theory tab explaining the approach
+- **How it works**: A short illustrated account below the board
 
 ## Getting Started
 
@@ -82,7 +82,7 @@ Visit the Theory tab in-app for detailed mathematical explanations.
 ## Testing
 
 ```bash
-npm test        # 33 tests: geometry, the full pipeline, hooks and the toast
+npm test        # 30 tests: geometry, the full pipeline and the canvas hook
 npm run lint
 ```
 
