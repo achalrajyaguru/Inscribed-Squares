@@ -455,6 +455,14 @@ body {
     flex-direction: column;
     gap: 0.5rem;
   }
+
+  /* On a phone a fixed bar this tall covers the results, so let it sit at
+     the end of the page instead. */
+  .linkedin-bar {
+    position: static;
+    transform: none;
+    animation: none;
+  }
   
   .app-header h1 {
     font-size: 2rem;

@@ -40,7 +40,7 @@ export function CanvasBoard() {
     try {
       const squares = generateSquares(state.points);
       setSquares(squares);
-      showToast(`Found ${squares.length} inscribed squares!`, 'success');
+      showToast(`Found ${squares.length} inscribed square${squares.length === 1 ? '' : 's'}!`, 'success');
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Error generating squares', 'error');
     }
