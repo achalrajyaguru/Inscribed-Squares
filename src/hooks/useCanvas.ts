@@ -1,5 +1,5 @@
 import { useRef, useCallback, useState } from 'react';
-import { Point, CanvasState } from '../geometry/types';
+import { Point, CanvasState, Square } from '../geometry/types';
 
 export function useCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -31,7 +31,6 @@ export function useCanvas() {
       if (prev.points.length === 0) return prev;
       
       const firstPoint = prev.points[0];
-      const lastPoint = point;
       
       // Always connect first and last points to create a closed loop
       const isClosed = true;
@@ -40,7 +39,7 @@ export function useCanvas() {
         ...prev,
         isClosed,
         isDrawing: false,
-        points: [...prev.points, firstPoint] // Always close the loop
+        points: [...prev.points, point, firstPoint] // add where the pen lifted, then close the loop
       };
     });
   }, []);
@@ -64,7 +63,7 @@ export function useCanvas() {
     });
   }, []);
 
-  const setSquares = useCallback((squares: any[]) => {
+  const setSquares = useCallback((squares: Square[]) => {
     setState(prev => ({
       ...prev,
       squares

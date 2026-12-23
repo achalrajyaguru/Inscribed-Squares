@@ -1,5 +1,5 @@
 import { Point, Curve, Square, SquareSearchOptions, ProjectionResult } from './types';
-import { projectPointToSegment, distance, angleBetweenVectors, rotatePoint } from './project';
+import { projectPointToSegment, distance, angleBetweenVectors } from './project';
 
 /**
  * Find all inscribed squares on a closed curve
