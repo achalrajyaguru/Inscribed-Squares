@@ -1,5 +1,4 @@
-
-# Inscribed Squares 📐
+# Inscribed Squares
 
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)](https://reactjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)](https://www.typescriptlang.org/)
@@ -10,28 +9,28 @@
 
 An interactive web application that explores the famous "Square Peg Problem" in computational geometry. Draw any closed curve and discover all possible squares that can be inscribed within it.
 
-### **[▶ Try the live demo](https://achalrajyaguru.github.io/Inscribed-Squares/)**
+### **[Try the live demo](https://achalrajyaguru.github.io/Inscribed-Squares/)**
 
 Works with a mouse, a finger or a pen. Draw a loop, press **Generate**.
 
 [![An ellipse drawn on the board with its one inscribed square found](docs/screenshot.png)](https://achalrajyaguru.github.io/Inscribed-Squares/)
 
-## 🎯 Features
+## Features
 
 - **Interactive Drawing**: Freehand drawing on a canvas with grid and axes, with mouse, touch or pen
-- **Square Detection**: 
+- **Square Detection**:
   - The loop closes automatically when you lift the pen
   - Finds inscribed squares with all four corners on the curve, in about a tenth of a second
-- **Visual Results**: 
+- **Visual Results**:
   - Each square rendered in a unique color
   - Precise vertex markers and coordinates
   - Side panel shows exact (x,y) positions
-- **Export Options**: 
+- **Export Options**:
   - Save canvas as PNG
   - Export square data as JSON
 - **Mathematical Insights**: Detailed theory tab explaining the approach
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -66,7 +65,7 @@ npm run build
 npm run preview
 ```
 
-## 💡 How It Works
+## How It Works
 
 The Square Peg Problem (Toeplitz's conjecture) asks whether every continuous closed curve contains four points forming a square. While the general case remains unsolved, this app demonstrates a computational approach:
 
@@ -80,7 +79,7 @@ The Square Peg Problem (Toeplitz's conjecture) asks whether every continuous clo
 
 Visit the Theory tab in-app for detailed mathematical explanations.
 
-## 🧪 Testing
+## Testing
 
 ```bash
 npm test        # 33 tests: geometry, the full pipeline, hooks and the toast
@@ -89,7 +88,7 @@ npm run lint
 
 CI lints, tests and builds every pull request. Every push to `main` deploys to GitHub Pages, and the deploy runs the tests first.
 
-## 🔧 Bugs fixed in the 2025 rework
+## Bugs fixed in the 2025 rework
 
 Checking the app against shapes with known answers turned up several things that looked fine but weren't:
 
@@ -102,7 +101,7 @@ Checking the app against shapes with known answers turned up several things that
 | Every corner checked against every segment | Generate froze the page for ~1.3 s | spatial grid, ~93 ms with identical results |
 | Deploy workflow on a retired artifact action | pushes never reached the live site | current Pages actions |
 
-## 📖 Documentation
+## Documentation
 
 Key folders:
 - `src/geometry/` - Core geometric algorithms
@@ -110,11 +109,11 @@ Key folders:
 - `src/hooks/` - Custom React hooks for canvas/state
 - `src/utils/` - Helper functions
 
-## 📝 License
+## License
 
 MIT
 
-## 🤝 Contributing
+## Contributing
 
 Contributions welcome! Please:
 1. Fork the repository
@@ -123,6 +122,6 @@ Contributions welcome! Please:
 4. Push to the branch
 5. Open a Pull Request
 
-## 📬 Contact
+## Contact
 
 Feel free to open an issue for questions or suggestions.
