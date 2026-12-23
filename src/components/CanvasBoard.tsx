@@ -1,9 +1,10 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { useCanvas } from '../hooks/useCanvas';
 import { useSquares } from '../hooks/useSquares';
 import { Controls } from './Controls';
 import { ResultsPanel } from './ResultsPanel';
-import { Toast, useToast } from './Toast';
+import { Toast } from './Toast';
+import { useToast } from '../hooks/useToast';
 
 export function CanvasBoard() {
   const { canvasRef, state, startDrawing, addPoint, finishDrawing, undo, clear, setSquares, getCanvasPoint } = useCanvas();

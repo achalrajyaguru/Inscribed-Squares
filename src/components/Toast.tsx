@@ -1,6 +1,5 @@
-import React, { useState, useCallback } from 'react';
+import { useEffect } from 'react';
 import { ToastMessage } from '../geometry/types';
-import { generateId } from '../utils/format';
 
 interface ToastProps {
   message: ToastMessage | null;
@@ -8,15 +7,15 @@ interface ToastProps {
 }
 
 export function Toast({ message, onClose }: ToastProps) {
-  if (!message) return null;
-
-  React.useEffect(() => {
-    const timer = setTimeout(() => {
-      onClose();
-    }, 3000);
-
+  // Hooks have to run on every render, so the effect checks for a message
+  // itself instead of sitting after an early return.
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(onClose, 3000);
     return () => clearTimeout(timer);
   }, [message, onClose]);
+
+  if (!message) return null;
 
   return (
     <div className={`toast toast-${message.type}`}>
@@ -24,26 +23,4 @@ export function Toast({ message, onClose }: ToastProps) {
       <button className="toast-close" onClick={onClose}>×</button>
     </div>
   );
-}
-
-export function useToast() {
-  const [toast, setToast] = useState<ToastMessage | null>(null);
-
-  const showToast = useCallback((message: string, type: 'error' | 'success' | 'info' = 'info') => {
-    setToast({
-      id: generateId(),
-      message,
-      type
-    });
-  }, []);
-
-  const hideToast = useCallback(() => {
-    setToast(null);
-  }, []);
-
-  return {
-    toast,
-    showToast,
-    hideToast
-  };
 }
