@@ -24,6 +24,19 @@ describe('resample', () => {
     expect(resampled[1].y).toBeCloseTo(0, 1);
   });
 
+  it('spaces points evenly around the whole loop, without repeating the start', () => {
+    const square: Point[] = [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+      { x: 100, y: 100 },
+      { x: 0, y: 100 }
+    ];
+    const pts = resampleClosed(square, 40);
+    const gaps = pts.map((p, i) => distance(p, pts[(i + 1) % pts.length]));
+    // perimeter 400 / 40 points = 10 apart, including last back to first
+    gaps.forEach(g => expect(g).toBeCloseTo(10, 5));
+  });
+
   it('should handle empty input', () => {
     const result = resampleClosed([], 10);
     expect(result).toEqual([]);
@@ -187,5 +200,57 @@ describe('dedupe', () => {
     const sorted = dedupeSquares([smallSquare, largeSquare]);
     expect(sorted[0].side).toBe(100);
     expect(sorted[1].side).toBe(50);
+  });
+
+  const sq = (cx: number, cy: number, half: number, angleDeg: number) => {
+    const a = (angleDeg * Math.PI) / 180;
+    const corner = (k: number) => {
+      const t = a + Math.PI / 4 + (k * Math.PI) / 2;
+      const r = half * Math.SQRT2;
+      return { x: cx + r * Math.cos(t), y: cy + r * Math.sin(t) };
+    };
+    return {
+      id: `${cx},${cy},${half},${angleDeg}`,
+      vertices: [corner(0), corner(1), corner(2), corner(3)] as [Point, Point, Point, Point],
+      side: half * 2,
+      angle: angleDeg
+    };
+  };
+
+  it('treats squares a pixel or two apart as the same one', () => {
+    const result = dedupeSquares([sq(200, 200, 50, 10), sq(201, 199, 50.8, 11), sq(200.5, 200, 49.6, 9.5)]);
+    expect(result).toHaveLength(1);
+  });
+
+  it('treats a quarter turn as the same square', () => {
+    expect(dedupeSquares([sq(200, 200, 50, 5), sq(200, 200, 50, 95), sq(200, 200, 50, -85)])).toHaveLength(1);
+  });
+
+  it('keeps squares that differ in size, position or rotation', () => {
+    const result = dedupeSquares([sq(200, 200, 50, 0), sq(200, 200, 70, 0), sq(300, 200, 50, 0), sq(200, 200, 50, 30)]);
+    expect(result).toHaveLength(4);
+  });
+});
+
+describe('whole pipeline', () => {
+  const loop = (rx: number, ry: number) =>
+    Array.from({ length: 240 }, (_, i) => {
+      const a = (i / 240) * 2 * Math.PI;
+      return { x: 400 + rx * Math.cos(a), y: 300 + ry * Math.sin(a) };
+    });
+  const run = (pts: Point[]) =>
+    dedupeSquares(findInscribedSquares(resampleClosed(pts, 300), { epsHit: 5, tolAngleDeg: 2, tolSidePct: 2 }));
+
+  it('finds the one inscribed square of an ellipse', () => {
+    const found = run(loop(220, 140));
+    expect(found).toHaveLength(1);
+    // Corners at (±s, ±s) with s²/220² + s²/140² = 1, so the side is 2s ≈ 236.
+    expect(found[0].side).toBeCloseTo(236.2, -1);
+  });
+
+  it('finds squares at several rotations on a circle', () => {
+    const found = run(loop(150, 150));
+    expect(found.length).toBeGreaterThan(3);
+    found.forEach(s => expect(s.side).toBeCloseTo(150 * Math.SQRT2, -1));
   });
 });

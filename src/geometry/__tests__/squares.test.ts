@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { findInscribedSquares } from '../squares';
-import { Point, Curve } from '../types';
+import { Curve } from '../types';
+import { resampleClosed } from '../resample';
 
 describe('Square Detection Algorithm', () => {
   it('should find squares on a perfect square curve', () => {
@@ -18,7 +19,6 @@ describe('Square Detection Algorithm', () => {
       tolSidePct: 10
     });
     
-    console.log('Found squares:', squares);
     expect(squares.length).toBeGreaterThan(0);
   });
 
@@ -43,7 +43,22 @@ describe('Square Detection Algorithm', () => {
       tolSidePct: 15
     });
     
-    console.log('Found squares on circle:', squares);
-    expect(squares.length).toBeGreaterThanOrEqual(0);
+    expect(squares.length).toBeGreaterThan(0);
+  });
+
+  it('diagonal search adds squares the side search misses', () => {
+    // A tilted ellipse: its inscribed square's corners rarely sit exactly on
+    // two neighbouring samples, so the diagonal pass finds extra candidates.
+    const ellipse = resampleClosed(
+      Array.from({ length: 200 }, (_, i) => {
+        const a = (i / 200) * 2 * Math.PI;
+        return { x: 300 + 200 * Math.cos(a), y: 250 + 120 * Math.sin(a) };
+      }),
+      120
+    );
+    const opts = { epsHit: 5, tolAngleDeg: 2, tolSidePct: 2 };
+    const sideOnly = findInscribedSquares(ellipse, { ...opts, searchDiagonals: false });
+    const both = findInscribedSquares(ellipse, { ...opts, searchDiagonals: true });
+    expect(both.length).toBeGreaterThan(sideOnly.length);
   });
 });

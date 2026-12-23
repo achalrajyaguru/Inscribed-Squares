@@ -2,7 +2,7 @@ import { defineConfig, type UserConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // https://vitejs.dev/config/
-export default defineConfig(({ command, mode }): UserConfig => {
+export default defineConfig(({ mode }): UserConfig => {
   return {
     plugins: [react()],
     // If deploying to GitHub Pages under a repo subpath, set base to repo name.

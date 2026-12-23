@@ -1,11 +1,11 @@
 import { useCallback } from 'react';
-import { Curve, Square } from '../geometry/types';
+import { Curve, Point, Square } from '../geometry/types';
 import { resampleClosed } from '../geometry/resample';
 import { findInscribedSquares } from '../geometry/squares';
 import { dedupeSquares } from '../geometry/dedupe';
 
 export function useSquares() {
-  const generateSquares = useCallback((points: any[]): Square[] => {
+  const generateSquares = useCallback((points: Point[]): Square[] => {
     if (points.length < 40) {
       throw new Error('Closed loop required with at least 40 points');
     }
